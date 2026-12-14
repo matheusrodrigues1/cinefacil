@@ -1,51 +1,54 @@
+
 package com.example.cinefacil.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.cinefacil.data.repository.FilmeRepository
 import com.example.cinefacil.data.api.FilmeApiResponse
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-
-data class FilmesOnlineUiState(
-    val filmes: List<FilmeApiResponse> = emptyList(),
-    val carregando: Boolean = true,
-    val erro: String? = null
-)
 
 class FilmesOnlineViewModel(
-    private val repository: FilmeRepository
+    private val filmeRepository: FilmeRepository
 ) : ViewModel() {
 
-    var uiState by mutableStateOf(FilmesOnlineUiState())
-        private set
+    private val _uiState: MutableStateFlow<FilmesOnlineUiState> = MutableStateFlow(FilmesOnlineUiState())
+
+    val uiState = _uiState.asStateFlow()
 
     init {
-        carregarFilmes()
+        fetchData()
     }
 
-    private fun carregarFilmes() {
+    fun fetchData() {
         viewModelScope.launch {
-            uiState = uiState.copy(
-                carregando = true,
-                erro = null
-            )
+
+            _uiState.update { currentState ->
+                currentState.copy(
+                    isLoading = true,
+                    errorMsg = null
+                )
+            }
 
             try {
-                val filmes = repository.buscarFilmesOnline()
+                val filmes = filmeRepository.buscarFilmesOnline()
 
-                uiState = FilmesOnlineUiState(
-                    filmes = filmes,
-                    carregando = false
-                )
+                _uiState.update { currentState ->
+                    currentState.copy(
+                        filmes = filmes,
+                        isLoading = false
+                    )
+                }
 
             } catch (e: Exception) {
-                uiState = FilmesOnlineUiState(
-                    carregando = false,
-                    erro = e.message ?: "Erro ao consultar a API."
-                )
+                _uiState.update { currentState ->
+                    currentState.copy(
+                        isLoading = false,
+                        errorMsg = "Erro ao consultar a API!"
+                    )
+                }
             }
         }
     }

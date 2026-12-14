@@ -1,6 +1,8 @@
 package com.example.cinefacil.data.db
 
 import com.example.cinefacil.domain.Filme
+
+//de onde vêm os primeiros filmes?
 val filmesIniciais = listOf(
 
     Filme(

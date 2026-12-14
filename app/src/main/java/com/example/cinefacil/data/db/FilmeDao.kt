@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.example.cinefacil.domain.Filme
 
+//como o aplicativo consulta os filmes?
 @Dao
 interface FilmeDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)

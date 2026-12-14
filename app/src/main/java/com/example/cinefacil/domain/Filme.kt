@@ -3,6 +3,7 @@ package com.example.cinefacil.domain
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
+//quais informações representam um filme?
 @Entity(tableName = "filmes")
 data class Filme(
     @PrimaryKey
